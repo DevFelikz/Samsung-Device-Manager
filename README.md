@@ -11,33 +11,40 @@ A premium, full-suite web application that empowers advanced Android users, deve
 ## 🌟 Key Features
 
 **📊 Real-time Device Dashboard**
+<img src="screenshots/device.png" width="800" alt="Device Dashboard" />
 - View granular hardware stats immediately (battery health/voltage, CPU temperatures, specific software build signatures & security patches).
 - High performance WebSocket streams ensure live data tracking without manual refreshes.
 
 **🧹 Smart Bloatware Debloater**
+<img src="screenshots/bloatware.png" width="800" alt="Bloatware Removal" />
 - Integrates a comprehensive, Samsung-specific dictionary to easily identify hidden, aggressive system bloatware.
 - Classifies bloatware by "Safety Level" (Safe to Remove vs Critical) to prevent unintentional breaking of the OS.
 
 **⚡ Android Tweaks & Configuration Suite**
+<img src="screenshots/tweaks.png" width="800" alt="Tweaks Suite" />
 - Seamlessly toggle performance limits (animations, background caches).
 - Run highly specific ADB performance macros right from inside the UI.
 
 **📂 Native File Browser & System Editor**
+<img src="screenshots/files.png" width="800" alt="Native File Browser" />
 - Traverse the entire device root structure via the web.
 - Includes a dedicated `Root FS/Partitions` inspector.
 - Globally search your device for file contents or directory names directly from your browser.
 - Edit sensitive configurations like the `hosts` file dynamically.
 
 **🧬 APK Decompiler & DEX Reverse-Engineering**
+<img src="screenshots/decompiler.png" width="800" alt="APK Decompiler" />
 - Full on-device App exploration. Decompile `.apk` files directly to view Android Manifests, Native Libs (`.so`), Strings, and internal Content structures.
 - Launch a live **Hex Editor** to modify encrypted or binary `.dex` files block-by-block.
 
 **🌐 DevTools Network Inspector**
+<img src="screenshots/network.png" width="800" alt="Network Inspector" />
 - Modeled gracefully after the renowned Chrome DevTools suite.
 - Sniff live active remote DNS and IP socket traffic originating from internal device applications.
 - **Compose & Replay:** Intercept an app's traffic pattern and craft your own `GET/POST` requests wrapped over your Android's outbound headers (great for vulnerability analysis and ad-tracking inspection).
 
 **💻 Embedded Web Terminal**
+<img src="screenshots/terminal.png" width="800" alt="Embedded Terminal" />
 - Direct integration into your local machine's `adb shell` to orchestrate command-line functions out-of-the-box.
 
 ---
