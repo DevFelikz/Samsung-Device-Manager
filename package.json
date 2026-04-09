@@ -1,0 +1,21 @@
+{
+  "name": "samsung-device-manager",
+  "version": "1.0.0",
+  "description": "Premium Samsung Device Manager — Remove bloatware, apply tweaks, manage your device from the browser",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "node server/index.js",
+    "dev:client": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "ws": "^8.16.0",
+    "concurrently": "^8.2.2"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

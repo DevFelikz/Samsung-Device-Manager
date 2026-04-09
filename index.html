@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Samsung Device Manager — Remove bloatware, unlock hidden features, optimize performance, and manage your Samsung device from your browser." />
+  <title>Samsung Device Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-indicator" id="connectionIndicator">
+        <span class="pulse-dot"></span>
+        <span id="connectionText">Connecting...</span>
+      </div>
+      <div class="status-right">
+        <span class="status-cpu" id="cpuTempStatus"></span>
+        <span class="status-battery" id="batteryStatus"></span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 40 40" fill="none">
+              <rect x="4" y="8" width="32" height="24" rx="4" stroke="url(#g1)" stroke-width="2.5"/>
+              <circle cx="20" cy="20" r="3" fill="url(#g1)"/>
+              <line x1="14" y1="35" x2="26" y2="35" stroke="url(#g1)" stroke-width="2.5" stroke-linecap="round"/>
+              <defs><linearGradient id="g1" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#00d4ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+            </svg>
+          </div>
+          <div>
+            <h1>Samsung Device Manager</h1>
+            <p class="subtitle" id="deviceSubtitle">Connect your device to get started</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost btn-sm" id="screenshotBtn" title="Take screenshot of phone">📸 Screenshot</button>
+          <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Refresh">🔄 Refresh</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-nav" id="tabNav">
+      <button class="tab-btn active" data-tab="device">📱 Device</button>
+      <button class="tab-btn" data-tab="bloatware">🗑️ Bloatware</button>
+      <button class="tab-btn" data-tab="tweaks">⚡ Tweaks</button>
+      <button class="tab-btn" data-tab="hidden">🔓 Hidden</button>
+      <button class="tab-btn" data-tab="monitor">📊 Monitor</button>
+      <button class="tab-btn" data-tab="files">📁 Files</button>
+      <button class="tab-btn" data-tab="apps">📦 Apps</button>
+      <button class="tab-btn" data-tab="decompiler">🔬 Decompiler</button>
+      <button class="tab-btn" data-tab="system">🔧 System</button>
+      <button class="tab-btn" data-tab="network">🌐 Network</button>
+      <button class="tab-btn" data-tab="terminal">💻 Terminal</button>
+    </nav>
+
+    <!-- Content Panels -->
+    <main class="content">
+      <!-- Device Info Panel -->
+      <section class="panel active" id="panel-device">
+        <div class="panel-loading" id="deviceLoading"><div class="spinner"></div><p>Detecting device...</p></div>
+        <div class="device-grid" id="deviceGrid" style="display:none"></div>
+      </section>
+
+      <!-- Bloatware Panel -->
+      <section class="panel" id="panel-bloatware">
+        <div class="panel-header">
+          <div>
+            <h2>🗑️ Bloatware Scanner</h2>
+            <p class="panel-desc">Detected bloatware on your device. Select items to remove.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-danger btn-sm" id="bulkRemoveBtn" disabled>Remove Selected (<span id="selectedCount">0</span>)</button>
+            <button class="btn btn-ghost btn-sm" id="selectAllBloat">Select All Safe</button>
+          </div>
+        </div>
+        <div class="filter-bar" id="bloatFilterBar"></div>
+        <div class="panel-loading" id="bloatLoading"><div class="spinner"></div><p>Scanning for bloatware...</p></div>
+        <div class="bloatware-list" id="bloatwareList" style="display:none"></div>
+      </section>
+
+      <!-- Tweaks Panel -->
+      <section class="panel" id="panel-tweaks">
+        <div class="panel-header">
+          <h2>⚡ System Tweaks</h2>
+          <p class="panel-desc">Toggle performance, display, battery, and privacy tweaks.</p>
+        </div>
+        <div class="panel-loading" id="tweaksLoading"><div class="spinner"></div><p>Loading tweaks...</p></div>
+        <div class="tweaks-grid" id="tweaksGrid" style="display:none"></div>
+      </section>
+
+      <!-- Hidden Features Panel -->
+      <section class="panel" id="panel-hidden">
+        <div class="panel-header">
+          <div>
+            <h2>🔓 Hidden Features</h2>
+            <p class="panel-desc">Secret Samsung features buried deep in the system. These are not accessible through normal settings.</p>
+          </div>
+        </div>
+        <!-- Secret Codes Section -->
+        <div class="secret-codes-banner" id="secretCodesBanner">
+          <div class="banner-header" id="toggleSecretCodes">
+            <span>📞 Samsung Secret Dial Codes</span>
+            <span class="banner-toggle">▼</span>
+          </div>
+          <div class="banner-content" id="secretCodesContent" style="display:none"></div>
+        </div>
+        <!-- Boot Options -->
+        <div class="secret-codes-banner boot-options-banner" id="bootOptionsBanner">
+          <div class="banner-header" id="toggleBootOptions">
+            <span>🔄 Boot Options</span>
+            <span class="banner-toggle">▼</span>
+          </div>
+          <div class="banner-content" id="bootOptionsContent" style="display:none"></div>
+        </div>
+        <div class="panel-loading" id="hiddenLoading"><div class="spinner"></div><p>Loading hidden features...</p></div>
+        <div class="tweaks-grid" id="hiddenGrid" style="display:none"></div>
+      </section>
+
+      <!-- System Monitor Panel -->
+      <section class="panel" id="panel-monitor">
+        <div class="panel-header">
+          <div>
+            <h2>📊 System Monitor</h2>
+            <p class="panel-desc">Real-time device performance, processes, logs, and network info.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-ghost btn-sm" id="refreshMonitor">🔄 Refresh</button>
+          </div>
+        </div>
+        <div class="monitor-grid" id="monitorGrid">
+          <div class="monitor-card" id="monCpu">
+            <div class="monitor-label">CPU Usage</div>
+            <div class="monitor-value" id="monCpuVal">—</div>
+            <div class="monitor-bar"><div class="monitor-bar-fill" id="monCpuBar"></div></div>
+            <div class="monitor-sub" id="monCpuTemp">Temp: —</div>
+          </div>
+          <div class="monitor-card" id="monMem">
+            <div class="monitor-label">RAM Usage</div>
+            <div class="monitor-value" id="monMemVal">—</div>
+            <div class="monitor-bar"><div class="monitor-bar-fill" id="monMemBar" style="background:var(--accent-purple)"></div></div>
+            <div class="monitor-sub" id="monMemInfo">—</div>
+          </div>
+          <div class="monitor-card" id="monBat">
+            <div class="monitor-label">Battery</div>
+            <div class="monitor-value" id="monBatVal">—</div>
+            <div class="monitor-bar"><div class="monitor-bar-fill" id="monBatBar" style="background:var(--accent-green)"></div></div>
+            <div class="monitor-sub" id="monBatInfo">—</div>
+          </div>
+          <div class="monitor-card" id="monNet">
+            <div class="monitor-label">Network</div>
+            <div class="monitor-value" id="monNetVal">—</div>
+            <div class="monitor-sub" id="monNetInfo">—</div>
+          </div>
+        </div>
+        <!-- WiFi Info -->
+        <div class="monitor-section">
+          <h3>📡 WiFi Info</h3>
+          <div class="wifi-info-grid" id="wifiInfoGrid"></div>
+        </div>
+        <!-- Process List -->
+        <div class="monitor-section">
+          <h3>⚙️ Running Processes</h3>
+          <div class="process-list" id="processList"></div>
+        </div>
+        <!-- Logcat -->
+        <div class="monitor-section">
+          <div class="section-header">
+            <h3>📋 System Logs</h3>
+            <select class="log-filter" id="logFilter">
+              <option value="V">Verbose</option>
+              <option value="D">Debug</option>
+              <option value="I" selected>Info</option>
+              <option value="W">Warning</option>
+              <option value="E">Error</option>
+            </select>
+          </div>
+          <div class="logcat-output" id="logcatOutput"></div>
+        </div>
+      </section>
+
+      <!-- File Browser Panel -->
+      <section class="panel" id="panel-files">
+        <div class="panel-header">
+          <div>
+            <h2>📁 File Browser</h2>
+            <p class="panel-desc">Browse your device's file system.</p>
+          </div>
+        </div>
+        <!-- File Search -->
+        <div class="file-search-bar">
+          <div class="file-search-input-wrap">
+            <span class="file-search-icon">🔍</span>
+            <input type="text" class="search-input file-search-input" id="fileSearchInput" placeholder="Search files across device..." />
+            <button class="btn btn-xs btn-ghost file-search-clear" id="fileSearchClear" style="display:none">✕</button>
+          </div>
+          <div class="search-mode-toggle">
+            <button class="search-mode-btn active" data-mode="filename" id="modeFilename" title="Search by filename">📄 Filename</button>
+            <button class="search-mode-btn" data-mode="content" id="modeContent" title="Search for text inside files">📝 Content</button>
+          </div>
+          <select class="log-filter" id="fileSearchScope">
+            <option value="/sdcard">📱 Internal Storage</option>
+            <option value="/sdcard/Download">📥 Downloads</option>
+            <option value="/sdcard/DCIM">📷 DCIM</option>
+            <option value="/sdcard/Pictures">🖼️ Pictures</option>
+            <option value="/sdcard/Music">🎵 Music</option>
+            <option value="/sdcard/Documents">📄 Documents</option>
+            <option value="/">🗂️ Entire Device</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="fileSearchBtn">Search</button>
+        </div>
+        <!-- Search Results -->
+        <div class="file-search-results" id="fileSearchResults" style="display:none">
+          <div class="search-results-header">
+            <span id="fileSearchStatus"></span>
+            <button class="btn btn-xs btn-ghost" id="fileSearchBack">← Back to browser</button>
+          </div>
+          <div class="files-list" id="fileSearchList"></div>
+        </div>
+        <!-- Normal browser -->
+        <div id="fileBrowserContent">
+          <div class="file-path-bar">
+            <button class="btn btn-xs btn-ghost" id="fileGoUp">⬆️ Up</button>
+            <div class="file-path" id="filePath">/sdcard</div>
+          </div>
+          <div class="panel-loading" id="filesLoading"><div class="spinner"></div><p>Loading files...</p></div>
+          <div class="files-list" id="filesList" style="display:none"></div>
+        </div>
+      </section>
+
+      <!-- Apps Panel -->
+      <section class="panel" id="panel-apps">
+        <div class="panel-header">
+          <div>
+            <h2>📦 App Manager</h2>
+            <p class="panel-desc">Manage all installed applications.</p>
+          </div>
+          <div class="panel-actions">
+            <input type="text" class="search-input" id="appSearch" placeholder="Search apps..." />
+          </div>
+        </div>
+        <div class="panel-loading" id="appsLoading"><div class="spinner"></div><p>Loading apps...</p></div>
+        <div class="apps-list" id="appsList" style="display:none"></div>
+      </section>
+
+      <!-- Decompiler Panel -->
+      <section class="panel" id="panel-decompiler">
+        <div class="panel-header">
+          <div>
+            <h2>🔬 APK Decompiler & File Inspector</h2>
+            <p class="panel-desc">Decompile APKs, analyze file contents, extract strings, and inspect encrypted files.</p>
+          </div>
+        </div>
+        <!-- App Selector -->
+        <div class="decompiler-selector">
+          <div class="decompiler-search-wrap">
+            <input type="text" class="search-input" id="decompilerSearch" placeholder="Search for an app to decompile..." style="width:100%" />
+          </div>
+          <div class="decompiler-app-list" id="decompilerAppList"></div>
+        </div>
+        <!-- Analysis Results -->
+        <div id="decompilerResults" style="display:none">
+          <!-- APK Info Header -->
+          <div class="decompiler-header" id="decompilerHeader"></div>
+          <!-- Analysis Tabs -->
+          <div class="decompiler-tabs" style="flex-wrap:wrap">
+            <button class="decomp-tab active" data-dtab="contents">📦 Contents</button>
+            <button class="decomp-tab" data-dtab="manifest">📋 Manifest</button>
+            <button class="decomp-tab" data-dtab="strings">🔤 Strings</button>
+            <button class="decomp-tab" data-dtab="dex">🧬 DEX</button>
+            <button class="decomp-tab" data-dtab="security">🔐 Security</button>
+            <button class="decomp-tab" data-dtab="appdata">📱 App Data</button>
+            <button class="decomp-tab" data-dtab="nativelibs">⚙️ Native</button>
+            <button class="decomp-tab" data-dtab="inspector">🔍 Inspector</button>
+          </div>
+          <div class="decomp-panel active" id="dtab-contents">
+            <div class="panel-loading" id="contentsLoading"><div class="spinner"></div><p>Listing APK contents...</p></div>
+            <div id="contentsOutput" style="display:none"></div>
+          </div>
+          <div class="decomp-panel" id="dtab-manifest">
+            <div class="panel-loading" id="manifestLoading"><div class="spinner"></div><p>Extracting manifest...</p></div>
+            <div id="manifestOutput" style="display:none"></div>
+          </div>
+          <div class="decomp-panel" id="dtab-strings">
+            <div class="panel-loading" id="stringsLoading"><div class="spinner"></div><p>Extracting strings...</p></div>
+            <div id="stringsOutput" style="display:none"></div>
+          </div>
+          <div class="decomp-panel" id="dtab-dex">
+            <div class="dex-selector-bar">
+              <select class="search-input" id="dexFileSelect" style="width:auto;min-width:180px">
+                <option value="classes.dex">classes.dex</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="dexLoadBtn">🧬 Analyze DEX</button>
+            </div>
+            <div class="panel-loading" id="dexLoading" style="display:none"><div class="spinner"></div><p>Analyzing DEX file...</p></div>
+            <div id="dexOutput" style="display:none"></div>
+          </div>
+          <div class="decomp-panel" id="dtab-security">
+            <div class="panel-loading" id="securityLoading"><div class="spinner"></div><p>Analyzing APK security...</p></div>
+            <div id="securityOutput" style="display:none"></div>
+          </div>
+          <div class="decomp-panel" id="dtab-appdata">
+            <div class="panel-loading" id="appdataLoading"><div class="spinner"></div><p>Loading app data...</p></div>
+            <div id="appdataOutput" style="display:none"></div>
+          </div>
+          <div class="decomp-panel" id="dtab-nativelibs">
+            <div class="panel-loading" id="nativelibsLoading"><div class="spinner"></div><p>Analyzing native libraries...</p></div>
+            <div id="nativelibsOutput" style="display:none"></div>
+          </div>
+          <div class="decomp-panel" id="dtab-inspector">
+            <div class="inspector-input-bar">
+              <input type="text" class="search-input" id="inspectFilePath" placeholder="Enter file path to inspect (e.g. /sdcard/file.dat)" style="width:100%" />
+              <button class="btn btn-primary btn-sm" id="inspectFileBtn">Inspect</button>
+            </div>
+            <div class="panel-loading" id="inspectorLoading" style="display:none"><div class="spinner"></div><p>Inspecting file...</p></div>
+            <div id="inspectorOutput" style="display:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- System Editor Panel -->
+      <section class="panel" id="panel-system">
+        <div class="panel-header">
+          <h2>🔧 System File Editor</h2>
+          <p class="panel-desc">Modify stock system files, build.prop, hosts, and system properties. Root access recommended.</p>
+        </div>
+
+        <!-- Partition Info -->
+        <div class="card" id="systemPartitionCard">
+          <div class="card-header"><h3>💾 System Partitions</h3></div>
+          <div id="partitionInfo"><p style="color:var(--text-muted)">Loading partition info...</p></div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button class="btn btn-xs btn-ghost" onclick="remountPartition('/system')">🔓 Remount /system</button>
+            <button class="btn btn-xs btn-ghost" onclick="remountPartition('/vendor')">🔓 Remount /vendor</button>
+            <button class="btn btn-xs btn-ghost" onclick="remountPartition('/product')">🔓 Remount /product</button>
+            <button class="btn btn-xs btn-primary" onclick="loadPartitionInfo()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <!-- System Sub-tabs -->
+        <div class="decompiler-tabs" id="systemSubTabs" style="flex-wrap:wrap">
+          <button class="decomp-tab active" data-stab="buildprop">📝 Build.prop</button>
+          <button class="decomp-tab" data-stab="hosts">🌐 Hosts File</button>
+          <button class="decomp-tab" data-stab="sysprops">⚙️ System Props</button>
+          <button class="decomp-tab" data-stab="sysbrowse">📂 System Browser</button>
+        </div>
+
+        <!-- Build.prop Editor -->
+        <div class="decomp-panel active" id="stab-buildprop">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="buildPropFileTabs"></div>
+          <textarea class="editor-textarea" id="buildPropEditor" style="height:350px;border:1px solid var(--border);border-radius:var(--radius-sm)" placeholder="Loading build.prop..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <span style="font-size:0.7rem;color:var(--text-muted)" id="buildPropPath">/system/build.prop</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-xs btn-ghost" id="buildPropSearchBtn">🔍 Search</button>
+              <button class="btn btn-sm btn-primary" id="buildPropSaveBtn">💾 Save build.prop</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hosts File Editor -->
+        <div class="decomp-panel" id="stab-hosts">
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <button class="btn btn-xs btn-ghost" onclick="addHostsPreset('adblock')">🛡️ Ad-Block Preset</button>
+            <button class="btn btn-xs btn-ghost" onclick="addHostsPreset('social')">📵 Block Social Media</button>
+            <button class="btn btn-xs btn-ghost" onclick="addHostsPreset('tracking')">🕵️ Block Trackers</button>
+            <button class="btn btn-xs btn-ghost" onclick="addHostsPreset('reset')">🔄 Reset Default</button>
+          </div>
+          <textarea class="editor-textarea" id="hostsEditor" style="height:300px;border:1px solid var(--border);border-radius:var(--radius-sm)" placeholder="Loading hosts file..."></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px">
+            <span style="font-size:0.7rem;color:var(--text-muted);align-self:center">/system/etc/hosts</span>
+            <button class="btn btn-sm btn-primary" id="hostsSaveBtn">💾 Save Hosts</button>
+          </div>
+        </div>
+
+        <!-- System Properties -->
+        <div class="decomp-panel" id="stab-sysprops">
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <input type="text" class="search-input" id="sysPropFilter" placeholder="Filter properties (e.g. samsung, model, wifi)..." style="flex:1" />
+            <button class="btn btn-sm btn-primary" id="sysPropFilterBtn">🔍 Filter</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;padding:10px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md)">
+            <input type="text" class="search-input" id="sysPropKey" placeholder="Property key" style="flex:1" />
+            <input type="text" class="search-input" id="sysPropValue" placeholder="New value" style="flex:1" />
+            <button class="btn btn-sm btn-primary" id="sysPropSetBtn">⚡ Set Property</button>
+          </div>
+          <div id="sysPropList"></div>
+        </div>
+
+        <!-- System Browser -->
+        <div class="decomp-panel" id="stab-sysbrowse">
+          <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">
+            <button class="btn btn-xs btn-ghost" id="sysBrowseUp">⬆️ Up</button>
+            <input type="text" class="search-input" id="sysBrowsePath" value="/system" style="flex:1;font-family:var(--font-mono);font-size:0.78rem" />
+            <button class="btn btn-xs btn-primary" id="sysBrowseGoBtn">Go</button>
+          </div>
+          <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
+            <button class="btn btn-xs btn-ghost" onclick="sysNavigate('/system')">/system</button>
+            <button class="btn btn-xs btn-ghost" onclick="sysNavigate('/system/etc')">/system/etc</button>
+            <button class="btn btn-xs btn-ghost" onclick="sysNavigate('/vendor')">/vendor</button>
+            <button class="btn btn-xs btn-ghost" onclick="sysNavigate('/product')">/product</button>
+            <button class="btn btn-xs btn-ghost" onclick="sysNavigate('/system/app')">/system/app</button>
+            <button class="btn btn-xs btn-ghost" onclick="sysNavigate('/system/priv-app')">/system/priv-app</button>
+            <button class="btn btn-xs btn-ghost" onclick="sysNavigate('/system/framework')">/system/framework</button>
+          </div>
+          <div id="sysBrowseList"></div>
+          <div id="sysFileEditor" style="display:none;margin-top:10px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:0.78rem;font-weight:700" id="sysFileEditorTitle"></span>
+              <div style="display:flex;gap:6px">
+                <input type="text" class="search-input" id="sysChmodInput" placeholder="chmod (e.g. 644)" style="width:100px;font-size:0.72rem" />
+                <button class="btn btn-xs btn-ghost" id="sysChmodBtn">🔑 chmod</button>
+                <button class="btn btn-xs btn-ghost" id="sysFileCloseBtn">✖ Close</button>
+              </div>
+            </div>
+            <textarea class="editor-textarea" id="sysFileContent" style="height:250px;border:1px solid var(--border);border-radius:var(--radius-sm)"></textarea>
+            <div style="display:flex;justify-content:space-between;margin-top:6px">
+              <span style="font-size:0.68rem;color:var(--text-muted)" id="sysFilePerms"></span>
+              <button class="btn btn-sm btn-primary" id="sysFileSaveBtn">💾 Save File</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Network Capture Panel (Chrome DevTools Style) -->
+      <section class="panel" id="panel-network">
+        <div class="panel-header">
+          <h2>🌐 Network Inspector</h2>
+          <p class="panel-desc">Intercept, inspect, and modify HTTP requests — Chrome DevTools style.</p>
+        </div>
+
+        <!-- DevTools Toolbar -->
+        <div class="net-toolbar">
+          <button class="net-tool-btn net-record" id="netRecordBtn" title="Record">●</button>
+          <button class="net-tool-btn" id="netClearBtn" title="Clear">🚫</button>
+          <span class="net-divider"></span>
+          <input type="text" class="net-filter" id="netFilter" placeholder="Filter (name, IP, app...)" />
+          <select class="net-type-select" id="netTypeSelect">
+            <option value="all">All</option>
+            <option value="HTTPS">HTTPS</option>
+            <option value="HTTP">HTTP</option>
+            <option value="DNS">DNS</option>
+            <option value="GCM">GCM</option>
+            <option value="TCP">TCP</option>
+            <option value="URL">URL</option>
+          </select>
+          <span class="net-divider"></span>
+          <button class="btn btn-xs btn-primary" id="netComposeBtn">✏️ Compose</button>
+          <span class="net-status" id="netStatusBar">⏸ Idle</span>
+        </div>
+
+        <!-- Main Split: Request Table + Detail Panel -->
+        <div class="net-split">
+          <!-- Request Table (Left) -->
+          <div class="net-table-wrap" id="netTableWrap">
+            <table class="net-table">
+              <thead>
+                <tr>
+                  <th class="net-th" style="width:30px">#</th>
+                  <th class="net-th" style="min-width:150px">Name / Host</th>
+                  <th class="net-th" style="width:50px">Status</th>
+                  <th class="net-th" style="width:55px">Proto</th>
+                  <th class="net-th" style="width:100px">App</th>
+                  <th class="net-th" style="width:50px">Port</th>
+                  <th class="net-th" style="width:70px">State</th>
+                  <th class="net-th" style="width:55px">Time</th>
+                </tr>
+              </thead>
+              <tbody id="netTableBody"></tbody>
+            </table>
+            <div class="net-table-empty" id="netTableEmpty">
+              <div style="font-size:1.5rem">📡</div>
+              <div>Press <strong>●</strong> to start recording network activity</div>
+            </div>
+          </div>
+
+          <!-- Detail Panel (Right) -->
+          <div class="net-detail" id="netDetail" style="display:none">
+            <div class="net-detail-header">
+              <span class="net-detail-title" id="netDetailTitle">Request Details</span>
+              <button class="net-detail-close" id="netDetailClose">✕</button>
+            </div>
+            <div class="net-detail-tabs">
+              <button class="net-dtab active" data-rdtab="headers">Headers</button>
+              <button class="net-dtab" data-rdtab="payload">Payload</button>
+              <button class="net-dtab" data-rdtab="preview">Preview</button>
+              <button class="net-dtab" data-rdtab="response">Response</button>
+              <button class="net-dtab" data-rdtab="timing">Timing</button>
+            </div>
+            <div class="net-detail-body">
+              <div class="net-dtab-panel active" id="rdtab-headers"></div>
+              <div class="net-dtab-panel" id="rdtab-payload"></div>
+              <div class="net-dtab-panel" id="rdtab-preview"></div>
+              <div class="net-dtab-panel" id="rdtab-response"></div>
+              <div class="net-dtab-panel" id="rdtab-timing"></div>
+            </div>
+            <div class="net-detail-actions">
+              <button class="btn btn-xs btn-primary" id="netReplayBtn">🔄 Replay Request</button>
+              <button class="btn btn-xs btn-ghost" id="netEditReplayBtn">✏️ Edit & Replay</button>
+              <button class="btn btn-xs btn-ghost" id="netCopyUrlBtn">📋 Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compose Request Modal -->
+        <div class="net-compose" id="netCompose" style="display:none">
+          <div class="net-compose-header">
+            <span style="font-weight:700">✏️ Compose HTTP Request</span>
+            <button class="net-detail-close" id="netComposeClose">✕</button>
+          </div>
+          <div class="net-compose-body">
+            <div style="display:flex;gap:6px;margin-bottom:8px">
+              <select class="net-type-select" id="composeMethod" style="width:100px">
+                <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
+              </select>
+              <input type="text" class="net-filter" id="composeUrl" placeholder="https://example.com/api/endpoint" style="flex:1" />
+              <button class="btn btn-sm btn-primary" id="composeSendBtn">▶ Send</button>
+            </div>
+            <div style="margin-bottom:6px">
+              <label style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:4px">Headers (key: value, one per line)</label>
+              <textarea class="editor-textarea" id="composeHeaders" style="height:80px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.72rem" placeholder="Content-Type: application/json&#10;Authorization: Bearer token..."></textarea>
+            </div>
+            <div style="margin-bottom:6px">
+              <label style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:4px">Request Body</label>
+              <textarea class="editor-textarea" id="composeBody" style="height:100px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.72rem" placeholder='{"key": "value"}'></textarea>
+            </div>
+            <div id="composeResult" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <!-- Network Sub-tabs -->
+        <div class="decompiler-tabs" id="networkSubTabs" style="flex-wrap:wrap;margin-top:8px">
+          <button class="decomp-tab active" data-ntab="liveconns">🔌 Live Connections</button>
+          <button class="decomp-tab" data-ntab="dnslog">📝 DNS Log</button>
+          <button class="decomp-tab" data-ntab="trafficstats">📊 Traffic Stats</button>
+        </div>
+        <div class="decomp-panel active" id="ntab-liveconns">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn btn-xs btn-primary" id="refreshConnsBtn">🔄 Refresh</button></div>
+          <div id="liveConnList"></div>
+        </div>
+        <div class="decomp-panel" id="ntab-dnslog">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn btn-xs btn-primary" id="refreshDnsBtn">🔄 Refresh</button></div>
+          <div id="dnsLogList"></div>
+        </div>
+        <div class="decomp-panel" id="ntab-trafficstats">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn btn-xs btn-primary" id="refreshStatsBtn">🔄 Refresh</button></div>
+          <div id="trafficStatsList"></div>
+        </div>
+      </section>
+
+      <!-- Terminal Panel -->
+      <section class="panel" id="panel-terminal">
+        <div class="panel-header">
+          <h2>💻 ADB Shell</h2>
+          <p class="panel-desc">Run custom ADB shell commands on your device.</p>
+        </div>
+        <div class="terminal-container">
+          <div class="terminal-output" id="terminalOutput">
+            <div class="terminal-line terminal-system">Samsung Device Manager — ADB Shell v2.0</div>
+            <div class="terminal-line terminal-system">Type a command and press Enter. Type "help" for common commands.</div>
+            <div class="terminal-line terminal-system">──────────────────────────────────────────</div>
+          </div>
+          <div class="terminal-input-row">
+            <span class="terminal-prompt">$</span>
+            <input type="text" class="terminal-input" id="terminalInput" placeholder="Enter ADB shell command..." autocomplete="off" spellcheck="false" />
+            <button class="btn btn-primary btn-sm" id="terminalSend">Run</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal" id="modal">
+        <div class="modal-header" id="modalHeader"></div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+
+    <!-- Screenshot Modal -->
+    <div class="modal-overlay" id="screenshotOverlay">
+      <div class="modal screenshot-modal">
+        <div class="modal-header">📸 Phone Screenshot <button class="btn btn-xs btn-ghost" id="closeScreenshot">✕</button></div>
+        <div class="modal-body">
+          <img id="screenshotImg" src="" alt="Phone screenshot" style="max-width:100%;border-radius:8px;" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
