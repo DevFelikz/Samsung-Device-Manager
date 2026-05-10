@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RAM Cleaner</string>
+    <string name="subtitle">Free up memory by stopping idle background apps</string>
+    <string name="ram_used">RAM Used</string>
+    <string name="total">Total</string>
+    <string name="used">Used</string>
+    <string name="free">Free</string>
+    <string name="boost_ram">BOOST</string>
+    <string name="idle">Tap BOOST to clean idle apps from memory</string>
+    <string name="scanning">Sweeping idle background processes…</string>
+    <string name="cleaned_format">Stopped %1$d apps · freed ~%2$s</string>
+    <string name="used_format">%1$s</string>
+    <string name="total_format">%1$s</string>
+    <string name="free_format">%1$s</string>
+</resources>
